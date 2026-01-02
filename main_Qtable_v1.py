@@ -60,7 +60,7 @@ def main():
                     if event.key == pg.K_ESCAPE:
                         break
             screen.draw_game(game.grid, action, False, 'game_over_msg', [10, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 10, 10, 4, 0, 0, 0, 0, 0, 0, 2, 2, 1, 10]) # window print
-            time.sleep(0.5)
+            time.sleep(0.3)
         screen.quit()
     else:
         EPISODES = 100000
