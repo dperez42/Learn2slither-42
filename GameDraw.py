@@ -8,15 +8,47 @@ class GameDraw:
         self.screen = pg.display.set_mode((width, height))
         pg.display.set_caption(title)
         self.screen.fill(pg.Color((44, 124, 51)))
+        # Clock to control frame rate
+        self.clock = pg.time.Clock()
+        self.font = pg.font.SysFont("arial", 10)
         pg.display.flip()
+        # Clock to control frame rate
+        
 
     def draw_game(self, board, action, game_over, game_over_msg, state):
         self.screen.fill(pg.Color((9, 224, 151)))
         self.draw_grid(board)
-        self.draw_state(state)
-        self.draw_info(action, game_over, game_over_msg)
-        self.draw_network()
+
+        #self.draw_state(state)
+        #self.draw_info(action, game_over, game_over_msg)
+        #self.draw_network()
+        self.draw_buttons()
+
         pg.display.flip()
+        self.clock.tick(60)
+
+    def draw_button(self, x,y, width,height, text, is_hovered):
+        """Draws a button with hover effect."""
+        button_rect = pg.Rect(x,y,width,height)  # x, y, width, height
+        color =  (0, 90, 160) 
+        color_text = (255,255,255)
+        rect_obj = pg.draw.rect(self.screen, color, button_rect, border_radius=8)
+        pg.draw.rect(self.screen, (0, 0, 0), button_rect, 2, border_radius=8)  # Border
+
+        # Render text
+        
+        font = pg.font.SysFont("arial", 10) # Default font with size 24
+        text_surface = font.render(text, True, color_text)
+        text_rect = text_surface.get_rect(center=rect_obj.center)
+        self.screen.blit(text_surface, text_rect) #  
+
+        
+    
+    def draw_buttons(self):
+        x = GRID_WIDTH*CELL_SIZE+10+CELL_SIZE+6+10
+        y = 70
+        self.draw_button(x, y , 50 , 50, 'pp', True)
+
 
     def draw_grid(self, board):
         for row in range(GRID_HEIGHT):
@@ -68,7 +100,6 @@ class GameDraw:
             text_surface = font.render(characters[state[cont]], True, color_text)
             self.screen.blit(text_surface, (column * CELL_SIZE + 10 + CELL_SIZE//3, GRID_HEIGHT * CELL_SIZE + 20 + CELL_SIZE//3)) 
             cont += 1
-
 
     def draw_info(self, action, game_over, game_over_msg):
         fonts = pg.font.get_fonts()
@@ -150,3 +181,5 @@ class GameDraw:
 
     def quit(self):
         pg.quit()
+    
+  

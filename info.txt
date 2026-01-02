@@ -10,3 +10,6 @@ https://www.youtube.com/playlist?list=PLqnslRFeH2UrDh7vUmJ60YrmWd64mTTKV
 https://gymnasium.farama.org/
 
 https://keras.io/examples/rl/deep_q_network_breakout/
+
+USING q-TABLE
+https://www.geeksforgeeks.org/machine-learning/what-is-reinforcement-learning/

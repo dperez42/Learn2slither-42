@@ -81,84 +81,85 @@ class SNAKEInterpreter:
         # Get a reward or penalty for approaching green apple or red apple
         ejeY = self.get_state()[:(GRID_HEIGHT+2)]
         ejeX = self.get_state()[(GRID_HEIGHT+2):]
-
-        # Check if GREEN apple in vertical sight ad reward if approching
-        if 4 in ejeY:
-            print("hay una verde en el eje Y:")
-            index_H = ejeY.index(1)   # Position of head
-            index_G = [i for i,x in enumerate(ejeY) if x==4] # Positons of green apple
-            nb_greens = len(index_G)
-            # check nearest green apple
-            i = 0
-            d_min = 1000
-            mov = 0             # store best posible move
-            while i < nb_greens:
-                if d_min > abs(index_H - index_G[i]):
-                    d_min = abs(index_H - index_G[i])
-                    mov = 1 if index_H - index_G[i] < 0 else -1
-                i += 1
-            # Compare best move with proposed move and give reward or penalty
-            if new_head[1] == head[1] + mov:
-                #print("good move get reward:", APPROACH_GREEN_APPLE_REWARD * (10/d_min)/10)
-                reward += APPROACH_GREEN_APPLE_REWARD #* (10/d_min)/10 # more reward for nearest
-            else:
-                #print("bad move get penalty:", MOVE_AWAY_GREEN_APPLE_PENALTY *(10/d_min)/10)
-                reward += MOVE_AWAY_GREEN_APPLE_PENALTY #* (10/d_min)/10 # more penalty for nearest
-        # Check if GREEN apple in horizonal sight ad reward if approching
-        if 4 in ejeX:
-            print("hay una verde en el eje Y:")
-            index_H = ejeX.index(1)   # Position of head
-            index_G = [i for i,x in enumerate(ejeX) if x==4] # Positons of green apple
-            nb_greens = len(index_G)
-            i = 0
-            d_min = 1000
-            mov = 0
-            while i < nb_greens:
-                if d_min > abs(index_H - index_G[i]):
-                    d_min = abs(index_H - index_G[i])
-                    mov = 1 if index_H - index_G[i] < 0 else -1
-                i += 1
-            #print ("the best move in X. nb_greens:", nb_greens," index green:", index_G, " best move in X:", mov, "distance:",d_min)
-            #print( head, "->", new_head)
-            if new_head[0] == head[0] + mov:
-                #print("good move get reward:", APPROACH_GREEN_APPLE_REWARD *(10/d_min)/10)
-                reward += APPROACH_GREEN_APPLE_REWARD #*(10/d_min)/10 # more reward for nearest
-            else:
-                #print("bad move get penalty:", MOVE_AWAY_GREEN_APPLE_PENALTY*(10/d_min)/10)
-                reward += MOVE_AWAY_GREEN_APPLE_PENALTY #*(10/d_min)/10 # more penalty for nearest           
-        
-        # Check if RED apple in vertical sight add penalty if approaching
-        if 3 in ejeY:
-            print("hay una RED en el eje y:",ejeY)
-            index_H =  ejeY.index(1)
-            index_R = ejeY.index(3)
-            d_min = 1000
-            mov = 0
-            if d_min > abs(index_H - index_R):
-                d_min = abs(index_H - index_R)
-                mov = 1 if index_H - index_R < 0 else -1
-            if new_head[1] == head[1] + mov:
-                # print("BAD move get get penalty:", APPROACH_RED_APPLE_REWARD * (10/d_min)/10)
-                reward += APPROACH_RED_APPLE_PENALTY #* (10/d_min)/10 # more reward for nearest
-            else:
-                #print("GOOD move get reward:", MOVE_AWAY_RED_APPLE_REWARD #*(10/d_min)/10)
-                reward += MOVE_AWAY_RED_APPLE_REWARD # * (10/d_min)/10 # more penalty for nearest
-        # Check if RED apple in horizontal sight add penalty if approaching
-        if 3 in ejeX:
-            print("hay una RED en el eje x:",ejeX)
-            index_H =  ejeX.index(1)
-            index_R = ejeX.index(3)
-            d_min = 1000
-            mov = 0
-            if d_min > abs(index_H - index_R):
-                d_min = abs(index_H - index_R)
-                mov = 1 if index_H - index_R < 0 else -1
-            if new_head[0] == head[0] + mov:
-                # print("BAD move get get penalty:", APPROACH_RED_APPLE_REWARD * (10/d_min)/10)
-                reward += APPROACH_RED_APPLE_PENALTY #* (10/d_min)/10 # more reward for nearest
-            else:
-                #print("GOOD move get reward:", MOVE_AWAY_RED_APPLE_REWARD #*(10/d_min)/10)
-                reward += MOVE_AWAY_RED_APPLE_REWARD # * (10/d_min)/10 # more penalty for nearest
+        checking_apples = False
+        if checking_apples:
+            # Check if GREEN apple in vertical sight ad reward if approching
+            if 4 in ejeY:
+                print("hay una verde en el eje Y:",ejeY)
+                index_H = ejeY.index(1)   # Position of head
+                index_G = [i for i,x in enumerate(ejeY) if x==4] # Positons of green apple
+                nb_greens = len(index_G)
+                # check nearest green apple
+                i = 0
+                d_min = 1000
+                mov = 0             # store best posible move
+                while i < nb_greens:
+                    if d_min > abs(index_H - index_G[i]):
+                        d_min = abs(index_H - index_G[i])
+                        mov = 1 if index_H - index_G[i] < 0 else -1
+                    i += 1
+                # Compare best move with proposed move and give reward or penalty
+                if new_head[1] == head[1] + mov:
+                    #print("good move get reward:", APPROACH_GREEN_APPLE_REWARD * (10/d_min)/10)
+                    reward += APPROACH_GREEN_APPLE_REWARD #* (10/d_min)/10 # more reward for nearest
+                else:
+                    #print("bad move get penalty:", MOVE_AWAY_GREEN_APPLE_PENALTY *(10/d_min)/10)
+                    reward += MOVE_AWAY_GREEN_APPLE_PENALTY #* (10/d_min)/10 # more penalty for nearest
+            # Check if GREEN apple in horizonal sight ad reward if approching
+            if 4 in ejeX:
+                print("hay una verde en el eje X:",ejeX)
+                index_H = ejeX.index(1)   # Position of head
+                index_G = [i for i,x in enumerate(ejeX) if x==4] # Positons of green apple
+                nb_greens = len(index_G)
+                i = 0
+                d_min = 1000
+                mov = 0
+                while i < nb_greens:
+                    if d_min > abs(index_H - index_G[i]):
+                        d_min = abs(index_H - index_G[i])
+                        mov = 1 if index_H - index_G[i] < 0 else -1
+                    i += 1
+                #print ("the best move in X. nb_greens:", nb_greens," index green:", index_G, " best move in X:", mov, "distance:",d_min)
+                #print( head, "->", new_head)
+                if new_head[0] == head[0] + mov:
+                    #print("good move get reward:", APPROACH_GREEN_APPLE_REWARD *(10/d_min)/10)
+                    reward += APPROACH_GREEN_APPLE_REWARD #*(10/d_min)/10 # more reward for nearest
+                else:
+                    #print("bad move get penalty:", MOVE_AWAY_GREEN_APPLE_PENALTY*(10/d_min)/10)
+                    reward += MOVE_AWAY_GREEN_APPLE_PENALTY #*(10/d_min)/10 # more penalty for nearest           
+            
+            # Check if RED apple in vertical sight add penalty if approaching
+            if 3 in ejeY:
+                print("hay una RED en el eje y:",ejeY)
+                index_H =  ejeY.index(1)
+                index_R = ejeY.index(3)
+                d_min = 1000
+                mov = 0
+                if d_min > abs(index_H - index_R):
+                    d_min = abs(index_H - index_R)
+                    mov = 1 if index_H - index_R < 0 else -1
+                if new_head[1] == head[1] + mov:
+                    # print("BAD move get get penalty:", APPROACH_RED_APPLE_REWARD * (10/d_min)/10)
+                    reward += APPROACH_RED_APPLE_PENALTY #* (10/d_min)/10 # more reward for nearest
+                else:
+                    #print("GOOD move get reward:", MOVE_AWAY_RED_APPLE_REWARD #*(10/d_min)/10)
+                    reward += MOVE_AWAY_RED_APPLE_REWARD # * (10/d_min)/10 # more penalty for nearest
+            # Check if RED apple in horizontal sight add penalty if approaching
+            if 3 in ejeX:
+                print("hay una RED en el eje x:",ejeX)
+                index_H =  ejeX.index(1)
+                index_R = ejeX.index(3)
+                d_min = 1000
+                mov = 0
+                if d_min > abs(index_H - index_R):
+                    d_min = abs(index_H - index_R)
+                    mov = 1 if index_H - index_R < 0 else -1
+                if new_head[0] == head[0] + mov:
+                    # print("BAD move get get penalty:", APPROACH_RED_APPLE_REWARD * (10/d_min)/10)
+                    reward += APPROACH_RED_APPLE_PENALTY #* (10/d_min)/10 # more reward for nearest
+                else:
+                    #print("GOOD move get reward:", MOVE_AWAY_RED_APPLE_REWARD #*(10/d_min)/10)
+                    reward += MOVE_AWAY_RED_APPLE_REWARD # * (10/d_min)/10 # more penalty for nearest
 
         # Get a reward or penalty for eating an apple
         if new_head in self.game.green_apples:

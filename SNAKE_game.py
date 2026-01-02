@@ -19,7 +19,7 @@ class Stage:
         #head = self.snake[0]
         #print(head[0], head[1])
         #self.print()
-        print(self.state)
+        #print(self.state)
 
     def reset(self):
         """reset game """
@@ -59,7 +59,7 @@ class Stage:
         head = self.snake[0]
         headX = head[0]
         headY= head[1]
-        print(headX, headY)
+        #print(headX, headY)
         # Vertical seeing
         i = -1
         while i <= self.height:
@@ -81,7 +81,7 @@ class Stage:
         """get current game state"""
         self._update_grid()
         self._update_state()
-        return self.state,self.grid,self.game_over,self.iteration,self.reward,self.game_over_msg
+        return self.state, self.grid, self.game_over,self.game_over_msg
 
     def _generate_apple(self):
         """generate a random position for an apple that is not in the snake, and not the same as the apples"""
@@ -107,6 +107,16 @@ class Stage:
         head = self.snake[0]
         new_head = (head[0] + dx, head[1] + dy)
 
+        # Collision penalty with wall or snake body -> Add a game over penalty if so and return
+        if new_head[0] < 0 or new_head[0] >= self.width or new_head[1] < 0 or new_head[1] >= self.height:
+            self.game_over = True
+            self.game_over_msg = 'Hit wall'
+            return self._get_state()
+        elif new_head in self.snake:
+            self.game_over = True
+            self.game_over_msg = 'Hit snake'
+            return self._get_state()
+        
         # Make the move
         self.snake.appendleft(new_head)
         # Get a reward or penalty for eating an apple
