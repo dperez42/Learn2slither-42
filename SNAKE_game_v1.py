@@ -1,8 +1,6 @@
 import numpy as np
 import random
-import time
 from collections import deque
-from config import GRID_WIDTH,GRID_HEIGHT 
 
 class Stage:
     def __init__(self, width = 10, height = 10):
@@ -13,10 +11,10 @@ class Stage:
         self.green_apples = []
         self.snake = None
         self.grid = None
-        self.iteration = 0
-        self.reset()
+        self.direction = None
+        self.reset(0)
 
-    def reset(self):
+    def reset(self, dire):
         """reset game """
         snake_head_x = np.random.randint(1, self.width - 2)
         snake_head_y = np.random.randint(1, self.height - 2)
@@ -33,6 +31,7 @@ class Stage:
         self.game_over = False
         self.game_over_msg = ''
         self.iteration = 0
+        self.direction = dire
         return self._get_state()
 
     def _update_grid(self):
@@ -45,7 +44,7 @@ class Stage:
         self.grid[self.red_apple] = 3
         for pos in self.green_apples:
             self.grid[pos] = 4
-
+        
     def _update_state(self):
         # [up_wall, up_snake, up_red, up_green, down_wall, ....]
         self.state=[]
@@ -143,8 +142,8 @@ class Stage:
     def _get_state(self):
         """get current game state"""
         self._update_grid()
-        self._update_state()
-        return self.state, self.grid, self.game_over,self.game_over_msg
+        #self._update_state()
+        return self.grid, self.game_over,self.game_over_msg,self.direction
 
     def _generate_apple(self):
         """generate a random position for an apple that is not in the snake, and not the same as the apples"""
@@ -161,11 +160,28 @@ class Stage:
                 continue
             return pos
 
-    def move(self, action):
-        """move snake only if not game over by interpreter"""
-        direction = [(0, 1),(0, -1),(1, 0),(-1, 0)] #down, up, right, left
-        dx, dy = direction[action]
-        #print( "move:", dx, dy)
+    def move(self, action, direc):
+        """move snake only if not game over """
+        mat = [
+            (0,1,2,3),
+            (2,3,1,0),
+            (3,2,0,1)]
+        n = mat[action][direc]
+        msg1= ""
+        if direc == 0:
+            msg1 = 'arriba'
+        elif direc == 1:
+            msg1 = 'abajo'
+        elif direc == 2:
+            msg1 = 'izquierda'
+        else: 
+            msg1 = 'derecha'
+        #print("direccion: ", msg1, "action", action, "n", n)
+        direction = [(0, -1),(0, 1),(-1, 0),(1, 0)] #up, down, left, right
+        dx, dy = direction[n]
+        self.direction = n
+        
+        #print( "diec:", direction[direc], " action:", action, " move:", dx, dy)
         #1.- move snake head
         head = self.snake[0]
         new_head = (head[0] + dx, head[1] + dy)
@@ -182,7 +198,8 @@ class Stage:
         
         # Make the move
         self.snake.appendleft(new_head)
-        # Get a reward or penalty for eating an apple
+        #self._update_grid()                 # put new head if new apple create not in head
+        # Check Apples
         if new_head in self.green_apples:
             # apple eat -> remove apple
             self.green_apples.remove(new_head)
@@ -192,14 +209,21 @@ class Stage:
         elif new_head == self.red_apple:
             # red apple eat & substract one segment from snake queue
             self.snake.pop()
+            #self.snake.pop()
             # create new red apple
             self.red_apple = self._generate_apple()
             # check if len of snake is zero-> game over -> check by interpreter
+            if len(self.snake)==1:
+                self.game_over = True
+                self.game_over_msg = 'Snake die'
+                return self._get_state()
+            self.snake.pop()
         else:
             # not eating -> just move
             self.snake.pop()
         return self._get_state()
-
+    
+    # Print in console game board
     def print(self):
         i = 0
         j = 0
@@ -208,8 +232,14 @@ class Stage:
             while j < self.width:
                 print(int(self.grid[j][i]),end="")
                 j+=1
-            print("")
+            print()
             i += 1
     
     def get_snake_len(self):
         return len(self.snake)
+    
+    def get_width(self):
+        return self.width
+    
+    def get_height(self):
+        return self.height

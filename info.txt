@@ -11,5 +11,18 @@ https://gymnasium.farama.org/
 
 https://keras.io/examples/rl/deep_q_network_breakout/
 
+https://www.youtube.com/watch?v=cO5g5qLrLSo
+
 USING q-TABLE
 https://www.geeksforgeeks.org/machine-learning/what-is-reinforcement-learning/
+
+https://www.geeksforgeeks.org/machine-learning/q-learning-in-python/
+
+https://www.youtube.com/watch?v=MSrfaI1gGjI&t=357s
+
+relacion entre learning_rate,gamma y epsilon
+https://www.youtube.com/watch?v=PbOTCCXsbRk&t=31s
+
+
+
+https://github.com/Flingocho/learn2slither/blob/main/README.md

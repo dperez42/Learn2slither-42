@@ -14,34 +14,6 @@ import gymnasium as gym
 import argparse
 import time
 
-class Ball:
-    def __init__(self, canvas, x1, y1, x2, y2):
-        self.x1 = x1
-        self.y1 = y1
-        self.x2 = x2
-        self.y2 = y2
-        self.canvas = canvas
-        self.ball = canvas.create_oval(self.x1, self.y1, self.x2, self.y2, fill="red")
-
-    def move_ball(self):
-        deltax = randint(0,5)
-        deltay = randint(0,5)
-        self.canvas.move(self.ball, deltax, deltay)
-        self.canvas.after(50, self.move_ball)
-
-# resize gif to cell_size
-def resizeImage(img, newWidth, newHeight):
-    oldWidth = img.width()
-    oldHeight = img.height()
-    newPhotoImage = tk.PhotoImage(width=newWidth, height=newHeight)
-    for x in range(newWidth):
-        for y in range(newHeight):
-            xOld = int(x*oldWidth/newWidth)
-            yOld = int(y*oldHeight/newHeight)
-            rgb = '#%02x%02x%02x' % img.get(xOld, yOld)
-            newPhotoImage.put(rgb, (x, y))
-    return newPhotoImage
-
 def parse_arguments():
     parser = argparse.ArgumentParser()
     parser.add_argument("-se", "--sessions",
