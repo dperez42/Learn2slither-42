@@ -78,13 +78,13 @@ def main():
                 print(e, "session")
                 game.reset(direction)
                 for iter in range(1000):
-                    state = snakeInterpreter.get_state(direction)
+                    state = snakeInterpreter.get_state()
                     action = agent.predict_action(state)
                     (
                         grid, game_over,
                         game_over_msg, direction
                     ) = game.move(action, direction)
-                    new_state = snakeInterpreter.get_state(direction)
+                    new_state = snakeInterpreter.get_state()
                     if game_over:
                         if iter_max < iter:
                             iter_max = iter
@@ -198,7 +198,7 @@ def main():
                     game_over_msg, direction,
                 ) = game.reset(direction)
                 iters_without_grow = 0
-                state = snakeInterpreter.get_state(direction)
+                state = snakeInterpreter.get_state()
                 for iter in range(1000):  # 500 timesteps per episode
                     action = agent.get_action(state)
                     # to avoid loop if not get lenght in x iters
@@ -222,7 +222,7 @@ def main():
                     else:
                         iters_without_grow = 0
                     # get new state
-                    next_state = snakeInterpreter.get_state(direction)
+                    next_state = snakeInterpreter.get_state()
                     # update QTable
                     agent.remember(state, action, reward,
                                    next_state, game_over)
@@ -266,7 +266,7 @@ def main():
                                 "MAX. LENGTH:": len_max}
                         screen.draw_game(grid, modo, info, state)
                         time.sleep(timer)
-                        # screen.wait_for_key()
+                        screen.wait_for_key()
                 agent.end_episode()
             print("Game Over. Number of sessions:", EPISODES, "max length:",
                   len_max, "max duration:", iter_max)

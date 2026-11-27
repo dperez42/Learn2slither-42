@@ -128,7 +128,7 @@ class GameDraw:
 
     def draw_state_v1(self, state):
         color_text = pg.Color((0, 0, 0))
-        max_states = 13
+        max_states = 12
         # Titles
         nb_titles = 3
         item = 0
@@ -139,19 +139,19 @@ class GameDraw:
             else:
                 color = pg.Color((119, 179, 188))
             pg.draw.rect(self.screen, color, pg.Rect(
-                                10+self.cell_size+item*4*self.cell_size,
+                                10+item*4*self.cell_size,
                                 20 + self.grid_height * self.cell_size,
                                 self.cell_size*4, self.cell_size))
             text_surface = self.font.render(descrip[item], True, color_text)
             self.screen.blit(text_surface,
-                             (10 + self.cell_size + (item) * 4 * self.cell_size
+                             (10 + (item) * 4 * self.cell_size
                               + (4 * self.cell_size // 4),
                               20 + self.grid_height * self.cell_size
                               + self.cell_size//3))
             item += 1
         # States
         item = 0
-        descrip = ['DIR', 'UPSIDE', 'DOWN', 'LEFT', 'RIGHT',
+        descrip = ['UPSIDE', 'DOWN', 'LEFT', 'RIGHT',
                    'UPSIDE', 'DOWN', 'LEFT', 'RIGHT',
                    'UPSIDE', 'DOWN', 'LEFT', 'RIGHT']
         while item < max_states:

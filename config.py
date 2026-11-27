@@ -4,7 +4,7 @@ GRID_WIDTH = 10
 GRID_HEIGHT = 10
 
 # RNN
-STATE_SIZE = 1 + 4 + 4 + 4
+STATE_SIZE = 4 + 4 + 4
 ACTION_SIZE = 3
 
 # Reward & penalty

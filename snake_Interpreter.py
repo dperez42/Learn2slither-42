@@ -21,11 +21,10 @@ class SNAKEInterpreter:
         self.max_width = game.get_width()
         self.max_height = game.get_height()
 
-    def get_state(self, direc):
+    def get_state(self):
         """
         Estado:
         [
-            direccion,
             danger_up, danger_down, danger_left, danger_right,
             green_up, green_down, green_left, green_right,
             red_up, red_down, red_left, red_right
@@ -112,15 +111,17 @@ class SNAKEInterpreter:
         #    More space to move and discover an apple.
         # 2: inminent danger (wall o snake)
 
-        # Identify farest wall and put 1
+        # Identify great spaces until wall or snake
         # (1=dirección of far wall, 0=not)
         # (check also to body snake distance?)
-        max_dist_wall = max(dist_up_wall, dist_down_wall,
-                            dist_left_wall, dist_right_wall)
-        far_up = 1 * int(dist_up_wall == max_dist_wall)
-        far_down = 1 * int(dist_down_wall == max_dist_wall)
-        far_left = 1 * int(dist_right_wall == max_dist_wall)
-        far_right = 1 * int(dist_left_wall == max_dist_wall)
+        max_dist_wall = max(min(dist_up_wall, dist_up_snake), 
+                            min(dist_down_wall, dist_down_snake),
+                            min(dist_left_wall, dist_left_snake), 
+                            min(dist_right_wall, dist_right_snake))
+        far_up = 1 * int(min(dist_up_wall, dist_up_snake) == max_dist_wall)
+        far_down = 1 * int(min(dist_down_wall, dist_down_snake) == max_dist_wall)
+        far_left = 1 * int(min(dist_left_wall, dist_left_snake) == max_dist_wall)
+        far_right = 1 * int(min(dist_right_wall, dist_right_snake) == max_dist_wall)
 
         # Peligros inmediatos: pared o serpiente a una casilla
         # (2=danger)
@@ -129,14 +130,13 @@ class SNAKEInterpreter:
         danger_left = 2 * int(min(dist_left_wall, dist_left_snake) <= 1)
         danger_right = 2 * int(min(dist_right_wall, dist_right_snake) <= 1)
 
+        
         # Get closer green apple
         distances = [dist_up_green, dist_down_green,
                      dist_left_green, dist_right_green]
         min_distance_green = min((x for x in distances if x > 0), default=None)
 
         self.state = [
-            # Direction
-            int(direc),
             # Distance to wall or
             int(max(danger_up, far_up)),
             int(max(danger_down, far_down)),
@@ -168,7 +168,7 @@ class SNAKEInterpreter:
         n = mat[action][direc]
         direction = [(0, -1), (0, 1), (-1, 0), (1, 0)]  # up, down, left, right
         dx, dy = direction[n]
-
+        print("getting rewards, dir:", direc, action, state)
         # 1.- move snake head
         head = self.game.snake[0]
         new_head = (head[0] + dx, head[1] + dy)
@@ -193,44 +193,64 @@ class SNAKEInterpreter:
         # 3.- Check Approachs
         # Get a reward or penalty if choosing approach
         # or not to the nearest wall
+        if state[0] == 1:
+            if (
+                (dict == 0 and action == 0) 
+                or (dict == 2 and action == 2)
+                or (dict == 3 and action == 1)
+            ):
+                print("reward space")
+                reward += APPROACH_WALL_REWARD
+            else:
+                reward += AWAY_WALL_PENALTY
         if state[1] == 1:
-            if dict == 0 and action == 0:
+            if (
+                (dict == 1 and action == 0) 
+                or (dict == 2 and action == 1)
+                or (dict == 3 and action == 2)
+            ):
+                print("reward space")
                 reward += APPROACH_WALL_REWARD
             else:
                 reward += AWAY_WALL_PENALTY
         if state[2] == 1:
-            if dict == 1 and action == 0:
+            if (
+                (dict == 2 and action == 0) 
+                or (dict == 0 and action == 1)
+                or (dict == 1 and action == 2)
+            ):
+                print("reward space")
                 reward += APPROACH_WALL_REWARD
             else:
                 reward += AWAY_WALL_PENALTY
         if state[3] == 1:
-            if dict == 2 and action == 0:
-                reward += APPROACH_WALL_REWARD
-            else:
-                reward += AWAY_WALL_PENALTY
-        if state[4] == 1:
-            if dict == 3 and action == 0:
+            if (
+                (dict == 3 and action == 0) 
+                or (dict == 0 and action == 2)
+                or (dict == 1 and action == 1)
+            ):
+                print("reward space")
                 reward += APPROACH_WALL_REWARD
             else:
                 reward += AWAY_WALL_PENALTY
 
         # Get a reward or penalty if choosing approach or not to a green apple
-        if state[5] == 1:
+        if state[4] == 1:
             if dict == 0 and action == 0:
                 reward += APPROACH_GREEN_REWARD
             else:
                 reward += APPROACH_GREEN_PENALTY
-        if state[6] == 1:
+        if state[5] == 1:
             if dict == 1 and action == 0:
                 reward += APPROACH_GREEN_REWARD
             else:
                 reward += APPROACH_GREEN_PENALTY
-        if state[7] == 1:
+        if state[6] == 1:
             if dict == 2 and action == 0:
                 reward += APPROACH_GREEN_REWARD
             else:
                 reward += APPROACH_GREEN_PENALTY
-        if state[8] == 1:
+        if state[7] == 1:
             if dict == 3 and action == 0:
                 reward += APPROACH_GREEN_REWARD
             else:
