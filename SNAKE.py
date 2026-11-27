@@ -43,7 +43,7 @@ def main():
     try:
         # get arguments p.e. snake.py -v on -l models/ -se 10 -m ia
         args = parse_arguments()
-        print(vars(args))
+        # print(vars(args))
         visual = args.visual                # enable visual mode
         sessions = args.sessions            # number of sessions
         model = args.load                   # filename of model to load or save
@@ -51,6 +51,13 @@ def main():
         step_by_step = args.step_by_step    # set step by step mode
         width = args.width                  # width of board
         height = args.height                 # height of board
+
+        iter_max = 0
+        len_max = 0
+        timer = 0.5 # 0.03
+        direction = 0  # 0 up, 1 down, 2 left, 3 right
+        action = 0
+        EPISODES = sessions
 
         print(visual, sessions, model, modo, step_by_step)
         # t = False
@@ -62,7 +69,6 @@ def main():
         # example. PLAY IA "snake -v off -l models/100sess.txt -se 10"
         if modo == 'ia':
             print("IA playing....")
-            # exit()
             # Create SNAKE Game
             game = Stage(width, height)
             # create SNAKE interpreter object
@@ -74,27 +80,14 @@ def main():
                 screen = GameDraw('Learn2Slither', CELL_SIZE, width, height, 'ia')
             # Load model
             agent.load('./' + model)
-            # Init variables
-            EPISODES = sessions
-            iter_max = 0
-            len_max = 0
-            timer = 0.01 # 0.03
-            direction = 0  # 0 up, 1 down, 2 left, 3 right
-            #action = 0
+
             for e in range(EPISODES):
                 print(e, "session")
                 game.reset(direction)
                 for iter in range(1000):
-                    # state = snakeInterpreter.get_state()
                     state = snakeInterpreter.get_state(direction)
                     action = agent.predict_action(state)
-                    # print(game.print())
-                    # print(state,action)
                     grid, game_over, game_over_msg, direction = game.move(action, direction)
-                    # print(game.print())
-                    # print(snakeInterpreter.get_state_1())
-                    # exit()
-                    # print( game_over, game_over_msg)
                     if game_over:
                         if iter_max < iter:
                             iter_max = iter
@@ -231,12 +224,6 @@ def main():
             # create pygame screen object
             if visual == 'on':
                 screen = GameDraw('Learn2Slither', CELL_SIZE, width, height, modo)
-            # Init variables
-            EPISODES = sessions
-            max_length = 0
-            total_length = 0
-            direction = 0  # 0 up, 1 down, 2 left, 3 right
-            action = 0
 
             for e in range(EPISODES):
                 grid, game_over, game_over_msg, direction = game.reset(direction)
@@ -258,7 +245,6 @@ def main():
                         iters_without_grow += 1
                     else:
                         iters_without_grow = 0
-
                     # get new state
                     next_state = snakeInterpreter.get_state(direction)
                     # update QTable
@@ -267,14 +253,42 @@ def main():
                     # Check if game over
                     if game_over:
                         print("episode: {}/{}, timesteps: {}, msg: {}, length: {}, e: {:.2}".format(e+1, EPISODES, iter,  game_over_msg, game.get_snake_len(), agent.epsilon))
-                        total_length += game.get_snake_len()
-                        if game.get_snake_len() > max_length:
-                            max_length = game.get_snake_len()
+                        if iter_max < iter:
+                            iter_max = iter
+                        if len_max < game.get_snake_len():
+                            len_max = game.get_snake_len()
                         break
-                agent.end_episode()
-                    
-            print("fin", max_length, " media ", total_length/EPISODES)
-            # print(agent.get_Q_Table())
+                    if visual == 'on':
+                        for event in pg.event.get():
+                            if event.type == pg.QUIT:
+                                screen.quit()
+                                exit()
+                            elif event.type == pg.KEYDOWN:
+                                print(event.key)
+                                if event.key == pg.K_ESCAPE:
+                                    print(event.key, pg.K_ESCAPE)
+                                    break
+                                if event.key == 1073741911 or event.key == 43:  # +
+                                    timer = timer - 0.02
+                                    break
+                                if event.key == 1073741910 or event.key == 45:  # -
+                                    timer = timer + 0.02
+                                    break
+                        type_actions = ['Down', 'Up', 'Right', 'Left']
+                        info = {"Modo:": modo,
+                                "Game:": e + 1,
+                                "Moves:": iter + 1,
+                                "Action:": type_actions[action],
+                                "Length:": game.get_snake_len(),
+                                "Max. Moves:": iter_max,
+                                "Max. Length:": len_max}
+                        screen.draw_game(grid, modo, info, state)  # window print
+                        time.sleep(timer)
+
+                agent.end_episode()    
+            print("Game Over. Number of sessions:", EPISODES, "max length:", len_max, "max duration:", iter_max)
+            if visual == 'on':
+                screen.quit()
             agent.save('./models/' + model + "_" + str( EPISODES) + ".qtable")
     except AssertionError as e:
         print(f"{e.__class__.__name__}: {e}")

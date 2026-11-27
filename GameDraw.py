@@ -13,7 +13,6 @@ class GameDraw:
         # grid_height: number of cells vertical
         # type_game: type of layout -> 'ia': ia playing,
         # 'human': play and 'train': trainning
-        print("hh", title, cell_size)
         self.grid_width = grid_width
         self.grid_height = grid_height
         self.cell_size = cell_size

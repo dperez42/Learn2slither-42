@@ -236,7 +236,7 @@ class SNAKEInterpreter:
 
         head_x, head_y = self.game.snake[0]
 
-        # Distancias a las paredes.
+        # Walls.
         # Se asume que las coordenadas válidas son:
         # x: 0 ... width - 1
         # y: 0 ... height - 1
@@ -245,18 +245,19 @@ class SNAKEInterpreter:
         dist_left_wall = head_x + 1
         dist_right_wall = self.game.width - head_x
 
-        # Valores por defecto: una distancia mayor que el tablero
-        # indica que no se encontró la serpiente en esa dirección.
+        # Snake Body.
+        # Default values: distance bigger than board
         dist_up_snake = self.game.height + 1
         dist_down_snake = self.game.height + 1
         dist_left_snake = self.game.width + 1
         dist_right_snake = self.game.width + 1
 
+        # Apples.
+        # Default: No seeing apples
         dist_up_green = 0
         dist_down_green = 0
         dist_left_green = 0
         dist_right_green = 0
-
         dist_up_red = 0
         dist_down_red = 0
         dist_left_red = 0
@@ -266,7 +267,6 @@ class SNAKEInterpreter:
         for y in range(head_y - 1, -1, -1):
             value = int(self.game.grid[head_x][y])
             distance = head_y - y
-
             if value == 2 and dist_up_snake == self.game.height + 1:
                 dist_up_snake = distance
             elif value == 3 and dist_up_red == 0:
@@ -278,7 +278,6 @@ class SNAKEInterpreter:
         for y in range(head_y + 1, self.game.height):
             value = int(self.game.grid[head_x][y])
             distance = y - head_y
-
             if value == 2 and dist_down_snake == self.game.height + 1:
                 dist_down_snake = distance
             elif value == 3 and dist_down_red == 0:
@@ -290,7 +289,6 @@ class SNAKEInterpreter:
         for x in range(head_x - 1, -1, -1):
             value = int(self.game.grid[x][head_y])
             distance = head_x - x
-
             if value == 2 and dist_left_snake == self.game.width + 1:
                 dist_left_snake = distance
             elif value == 3 and dist_left_red == 0:
@@ -302,7 +300,6 @@ class SNAKEInterpreter:
         for x in range(head_x + 1, self.game.width):
             value = int(self.game.grid[x][head_y])
             distance = x - head_x
-
             if value == 2 and dist_right_snake == self.game.width + 1:
                 dist_right_snake = distance
             elif value == 3 and dist_right_red == 0:
@@ -310,18 +307,22 @@ class SNAKEInterpreter:
             elif value == 4 and dist_right_green == 0:
                 dist_right_green = distance
 
-        # 0: Not inminent danger not nearest wall 
-        # 1: Not inminent danger nearest wall
+        # 0: Not inminent danger (default).
+        # 1: Not inminent danger farest wall. More space to move and discover apple.
         # 2: inminent danger (wall o snake)
 
-        # Identify nearest wall and put 2 (snake?) (1=direcction of near wall, 0=no)
-        min_dist_wall = min( dist_up_wall, dist_down_wall, dist_left_wall, dist_right_wall)
-        near_up = 1 * int(dist_up_wall == min_dist_wall)
-        near_down = 1 * int(dist_down_wall == min_dist_wall)
-        near_left = 1 * int(dist_right_wall == min_dist_wall)
-        near_right = 1 * int(dist_left_wall == min_dist_wall)
+        # Identify farest wall and put 1
+        # (1=dirección of far wall, 0=not)
+        # (check also to body snake distance?)
+        # min_dist_wall = min( dist_up_wall, dist_down_wall, dist_left_wall, dist_right_wall)
+        max_dist_wall = max( dist_up_wall, dist_down_wall, dist_left_wall, dist_right_wall)
+        far_up = 1 * int(dist_up_wall == max_dist_wall)
+        far_down = 1 * int(dist_down_wall == max_dist_wall)
+        far_left = 1 * int(dist_right_wall == max_dist_wall)
+        far_right = 1 * int(dist_left_wall == max_dist_wall)
 
-        # Peligros inmediatos: pared o serpiente a una casilla (1=danger, 0=no danger)
+        # Peligros inmediatos: pared o serpiente a una casilla 
+        # (2=danger)
         danger_up = 2 * int( min(dist_up_wall, dist_up_snake) <= 1)
         danger_down = 2 * int( min(dist_down_wall, dist_down_snake) <= 1)
         danger_left = 2 * int( min(dist_left_wall, dist_left_snake) <= 1)
@@ -331,10 +332,10 @@ class SNAKEInterpreter:
             # Direction
             int(direc),
             # Distance to wall or 
-            int(max(danger_up, near_up)),
-            int(max(danger_down, near_down)),
-            int(max(danger_left, near_left)),
-            int(max(danger_right, near_right)),
+            int(max(danger_up, far_up)),
+            int(max(danger_down, far_down)),
+            int(max(danger_left, far_left)),
+            int(max(danger_right, far_right)),
 
             int(dist_up_green >= 1),
             int(dist_down_green >= 1),
@@ -362,26 +363,25 @@ class SNAKEInterpreter:
         # [ up_wall, up_snake, up_red, up_green, down_wall, ....]
         # [ up, down, left, right]
         
-        """step the game forward"""
+        """step the game forward and see what happend"""
         enable_wall = False # enable penalty for approaching a wall.
         mat = [
-                    (0,1,2,3),
-                    (2,3,1,0),
-                    (3,2,0,1)]
+                (0,1,2,3),
+                (2,3,1,0),
+                (3,2,0,1)]
         n = mat[action][direc]
         direction = [(0, -1),(0, 1),(-1, 0),(1, 0)] #up, down, left, right
         dx, dy = direction[n]
-        #print( "next move:", dx, dy)
+        
         # 1.- move snake head
         head = self.game.snake[0]
         new_head = (head[0] + dx, head[1] + dy)
         # print("new head",new_head)
-        # 2.- Check if gameover
-
+        
         # Add to reward a penalty for just do a move. MOVE_PENALTY
         reward = MOVE_PENALTY
         
-        # 1.- Check if gameover
+        # 2.- Check if gameover
         # Collision penalty with wall or snake body -> Add a game over penalty if so and return
         if new_head[0] < 0 or new_head[0] >= self.game.width or new_head[1] < 0 or new_head[1] >= self.game.height:
             reward += GAME_OVER_PENALTY
@@ -390,9 +390,8 @@ class SNAKEInterpreter:
             reward += GAME_OVER_PENALTY
             return reward
 
-        # 2.- Check Approachs
+        # 3.- Check Approachs
         # Get a reward or penalty if choosing approach or not to the nearest wall 
-        # 
         if state[1]==1:
             if dict == 0 and action == 0:
                 reward += APPROACH_WALL_REWARD
@@ -436,7 +435,7 @@ class SNAKEInterpreter:
             else:
                 reward += APPROACH_GREEN_PENALTY
 
-        # 3. Check eating apples
+        # 4. Check eating apples
         # Get a reward or penalty for eating an green apple
         if new_head in self.game.green_apples:
             # green apple eat add reward
@@ -446,7 +445,7 @@ class SNAKEInterpreter:
         elif new_head == self.game.red_apple:
             # red apple eat add penalty 
             reward += RED_APPLE_PENALTY
-            # Add more penalty if no lenght enought to avpid game over
+            # Add more penalty if no lenght enought to avoid game over
             if self.game.get_snake_len() == 1:
                 reward += GAME_OVER_PENALTY 
         return reward

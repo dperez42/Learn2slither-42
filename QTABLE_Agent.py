@@ -65,13 +65,13 @@ class QTABLEAgent:
         # exploration vs exploitation (posibility of done random moves even get value from Qtable)
         if np.random.rand() <= self.epsilon:
             #print("random action:")
-            return random.randrange(self.action_size)
+            return random.randrange(self.action_size-1)
         elif state_str not in self.Q:
             # create the new state
             self.Q[state_str] = np.zeros(self.action_size)
             # return a random number in the range of the action_size
             #print("random action:")
-            return random.randrange(self.action_size)
+            return random.randrange(self.action_size-1)
         #print("qtable action:")
         return np.argmax(self.Q[state_str])
 
@@ -96,15 +96,17 @@ class QTABLEAgent:
         if self.Q[state_str][2]< max_perc and self.Q[state_str][2]> min_perc:
             #print("2")
             return 2
-        return random.randrange(self.action_size)
+        return random.randrange(self.action_size-1)
     
     def predict_action(self, state):
         state_str = str(state)
         # State not in Qtable create init zero
         if state_str not in self.Q:
             print("no in Q:", state_str)
+            act = random.randrange(self.action_size-1)
+            print(act)
             # return a random number in the range of the action_size
-            return random.randrange(self.action_size)
+            return act
         # return the index of greater reward action
         return np.argmax(self.Q[state_str])
 
