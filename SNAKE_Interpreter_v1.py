@@ -1,5 +1,5 @@
 import math
-from config import MOVE_PENALTY, GREEN_APPLE_REWARD, RED_APPLE_PENALTY, GAME_OVER_PENALTY, APPROACH_WALL_REWARD, AWAY_WALL_PENALTY, APPROACH_GREEN_REWARD, APPROACH_GREEN_PENALTY
+from config import MOVE_PENALTY, GREEN_APPLE_REWARD, RED_APPLE_PENALTY, GAME_OVER_PENALTY, APPROACH_WALL_REWARD, AWAY_WALL_PENALTY, APPROACH_GREEN_REWARD, APPROACH_GREEN_PENALTY,ACTION_SIZE 
 
 class SNAKEInterpreter:
     """Interpreter of state and reward of SNAKE game.
@@ -328,6 +328,10 @@ class SNAKEInterpreter:
         danger_left = 2 * int( min(dist_left_wall, dist_left_snake) <= 1)
         danger_right = 2 * int( min(dist_right_wall, dist_right_snake) <= 1)
 
+        # Get closer green apple
+        distances = [dist_up_green, dist_down_green, dist_left_green, dist_right_green]
+        min_distance_green = min((x for x in distances if x > 0), default=None)
+
         self.state = [
             # Direction
             int(direc),
@@ -337,10 +341,10 @@ class SNAKEInterpreter:
             int(max(danger_left, far_left)),
             int(max(danger_right, far_right)),
 
-            int(dist_up_green >= 1),
-            int(dist_down_green >= 1),
-            int(dist_left_green >= 1),
-            int(dist_right_green >= 1),
+            int(dist_up_green == min_distance_green),
+            int(dist_down_green == min_distance_green),
+            int(dist_left_green == min_distance_green),
+            int(dist_right_green == min_distance_green),
 
             int(dist_up_red == 1),
             int(dist_down_red == 1),

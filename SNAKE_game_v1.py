@@ -167,25 +167,13 @@ class Stage:
             (2,3,1,0),
             (3,2,0,1)]
         n = mat[action][direc]
-        msg1= ""
-        if direc == 0:
-            msg1 = 'arriba'
-        elif direc == 1:
-            msg1 = 'abajo'
-        elif direc == 2:
-            msg1 = 'izquierda'
-        else: 
-            msg1 = 'derecha'
-        #print("direccion: ", msg1, "action", action, "n", n)
         direction = [(0, -1),(0, 1),(-1, 0),(1, 0)] #up, down, left, right
         dx, dy = direction[n]
         self.direction = n
-        
-        #print( "diec:", direction[direc], " action:", action, " move:", dx, dy)
+
         #1.- move snake head
         head = self.snake[0]
         new_head = (head[0] + dx, head[1] + dy)
-
         # Collision penalty with wall or snake body -> Add a game over penalty if so and return
         if new_head[0] < 0 or new_head[0] >= self.width or new_head[1] < 0 or new_head[1] >= self.height:
             self.game_over = True
@@ -198,18 +186,16 @@ class Stage:
         
         # Make the move
         self.snake.appendleft(new_head)
-        #self._update_grid()                 # put new head if new apple create not in head
         # Check Apples
         if new_head in self.green_apples:
             # apple eat -> remove apple
             self.green_apples.remove(new_head)
             # create new apple green
             self.green_apples.append(self._generate_apple())
-            # don´t make pop in snake 
+            # don´t make pop in snake grow one
         elif new_head == self.red_apple:
             # red apple eat & substract one segment from snake queue
             self.snake.pop()
-            #self.snake.pop()
             # create new red apple
             self.red_apple = self._generate_apple()
             # check if len of snake is zero-> game over -> check by interpreter

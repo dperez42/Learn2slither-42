@@ -1,5 +1,5 @@
 from QTABLE_Agent import QTABLEAgent
-from config import CELL_SIZE, STATE_SIZE, ACTION_SIZE, GRID_WIDTH, GRID_HEIGHT
+from config import CELL_SIZE, STATE_SIZE, ACTION_SIZE, GRID_WIDTH, GRID_HEIGHT,STATE_SIZE, ACTION_SIZE
 from random import randint
 from SNAKE_game_v1 import Stage
 from SNAKE_Interpreter_v1 import SNAKEInterpreter
@@ -36,7 +36,6 @@ def parse_arguments():
                         help="GRID_HEIGHT.")
     return parser.parse_args()
 
-
 def main():
     # parsing
     args = None
@@ -54,18 +53,15 @@ def main():
 
         iter_max = 0
         len_max = 0
-        timer = 0.5 # 0.03
+        timer = 0.03 # 0.03
         direction = 0  # 0 up, 1 down, 2 left, 3 right
         action = 0
         EPISODES = sessions
+        # create pygame screen object
+        if visual == 'on':
+            screen = GameDraw('Learn2Slither', CELL_SIZE, width, height, 'Snake Game')
 
         print(visual, sessions, model, modo, step_by_step)
-        # t = False
-        # if t:
-        #    agent = QTABLEAgent(16, 4)
-        #    agent.load(model)
-        #    agent.save_csv(model)
-        #    exit()
         # example. PLAY IA "snake -v off -l models/100sess.txt -se 10"
         if modo == 'ia':
             print("IA playing....")
@@ -74,10 +70,7 @@ def main():
             # create SNAKE interpreter object
             snakeInterpreter = SNAKEInterpreter(game)
             # craete Agent
-            agent = QTABLEAgent(14, 4)
-            # create pygame screen object
-            if visual == 'on':
-                screen = GameDraw('Learn2Slither', CELL_SIZE, width, height, 'ia')
+            agent = QTABLEAgent(STATE_SIZE, ACTION_SIZE)
             # Load model
             agent.load('./' + model)
 
@@ -88,6 +81,7 @@ def main():
                     state = snakeInterpreter.get_state(direction)
                     action = agent.predict_action(state)
                     grid, game_over, game_over_msg, direction = game.move(action, direction)
+                    new_state = snakeInterpreter.get_state(direction)
                     if game_over:
                         if iter_max < iter:
                             iter_max = iter
@@ -111,15 +105,16 @@ def main():
                                 if event.key == 1073741910 or event.key == 45:  # -
                                     timer = timer + 0.02
                                     break
-                        type_actions = ['Down', 'Up', 'Right', 'Left']
-                        info = {"Modo:": modo,
-                                "Game:": e + 1,
-                                "Moves:": iter + 1,
-                                "Action:": type_actions[action],
-                                "Length:": game.get_snake_len(),
-                                "Max. Moves:": iter_max,
-                                "Max. Length:": len_max}
-                        screen.draw_game(grid, modo, info, state)  # window print
+                        type_actions = ['Go', 'Left', 'Right']
+                        info = {"MODE:": modo,
+                                "GAME:": e + 1,
+                                "MOVES:": iter + 1,
+                                "ACTION:": type_actions[action],
+                                "LENGTH:": game.get_snake_len(),
+                                "MAX. MOVES:": iter_max,
+                                "MAX. LENGTH:": len_max}
+                        screen.draw_game(grid, modo, info, new_state)  # window print
+                        #screen.wait_for_key()
                     time.sleep(timer)
                     if iter_max < iter:
                         iter_max = iter
@@ -219,12 +214,8 @@ def main():
             game = Stage(width, height)
             # create SNAKE interpreter object
             snakeInterpreter = SNAKEInterpreter(game)
-            # create Agent: 14 variables de estado (que veo en cada dirección) y 4 posibles movimientos
+            # create Agent: 13 variables de estado (que veo en cada dirección) y 3 posibles movimientos
             agent = QTABLEAgent(STATE_SIZE, ACTION_SIZE)
-            # create pygame screen object
-            if visual == 'on':
-                screen = GameDraw('Learn2Slither', CELL_SIZE, width, height, modo)
-
             for e in range(EPISODES):
                 grid, game_over, game_over_msg, direction = game.reset(direction)
                 iters_without_grow = 0
@@ -274,17 +265,17 @@ def main():
                                 if event.key == 1073741910 or event.key == 45:  # -
                                     timer = timer + 0.02
                                     break
-                        type_actions = ['Down', 'Up', 'Right', 'Left']
-                        info = {"Modo:": modo,
-                                "Game:": e + 1,
-                                "Moves:": iter + 1,
-                                "Action:": type_actions[action],
-                                "Length:": game.get_snake_len(),
-                                "Max. Moves:": iter_max,
-                                "Max. Length:": len_max}
+                        type_actions = ['Go', 'Left', 'Right']
+                        info = {"MODE:": modo,
+                                "GAME:": e + 1,
+                                "MOVES:": iter + 1,
+                                "ACTION:": type_actions[action],
+                                "LENGTH:": game.get_snake_len(),
+                                "MAX. MOVES:": iter_max,
+                                "MAX. LENGTH:": len_max}
                         screen.draw_game(grid, modo, info, state)  # window print
                         time.sleep(timer)
-
+                        #screen.wait_for_key()
                 agent.end_episode()    
             print("Game Over. Number of sessions:", EPISODES, "max length:", len_max, "max duration:", iter_max)
             if visual == 'on':

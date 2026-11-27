@@ -1,7 +1,7 @@
 import pygame as pg
-from config import CELL_SIZE
+from config import CELL_SIZE, STATE_SIZE, ACTION_SIZE
 # Game colors from : https://www.color-hex.com/color-palette/61235
-
+import sys
 
 class GameDraw:
 
@@ -19,28 +19,48 @@ class GameDraw:
         self.type = type_game
         # init pygame
         pg.init()
-        w = 10 + (grid_width) * (cell_size) + 150
-        h = 10 + (grid_height + 3)* cell_size + 10 + 10
+        w = max( 10 + grid_width * cell_size + 3 * cell_size + 10,
+                 10 + STATE_SIZE * cell_size + 10)
+        h = max( 10 + grid_height * cell_size + 10 + 3 * (cell_size) + 10,
+                 10 + 7*cell_size + 10 + 3 * cell_size + 10)    
         print(w, h)
-        self.screen = pg.display.set_mode((w, h))
+        self.screen = pg.display.set_mode((w, h)) #,pg.SCALED | pg.RESIZABLE)
         pg.display.set_caption(title)
         self.screen.fill(pg.Color((44, 124, 51)))
 
         # Clock to control frame rate
         self.clock = pg.time.Clock()
-        self.font = pg.font.SysFont("arial", 10)
+        self.font = pg.font.SysFont("arial", self.cell_size//3)
         pg.display.flip()
-        # Clock to control frame rate
+        
 
+
+    def wait_for_key(self):
+        # Clear old events so accidental prior keypresses don't trigger immediately
+        pg.event.clear()
+
+        while True:
+            # Pauses the program until a new event happens
+            event = pg.event.wait()
+
+            # Always allow the user to close the window
+            if event.type == pg.QUIT:
+                pg.quit()
+                sys.exit()
+
+            # Return the key that was pressed
+            elif event.type == pg.KEYDOWN:
+                return event.key
+    
     def draw_game(self, board, modo, info, state):
         # Color background
         self.screen.fill(pg.Color((9, 224, 151)))
         # Show grid
         self.draw_grid(board)
         # Show state
-        #self.draw_state_v1(state)
+        self.draw_state_v1(state)
         # Show info
-        #self.draw_info_v1(info)
+        self.draw_info_v1(info)
         # self.draw_network()
         #self.draw_buttons()
 
@@ -96,36 +116,30 @@ class GameDraw:
                     CELL_SIZE, CELL_SIZE))
 
     def draw_state_v1(self, state):
-        # print(state)
-
         characters = ['O', 'H', 'S', 'R', 'G']
         color_text = pg.Color((0, 0, 0))
-        font = pg.font.SysFont(
-            "arial", self.cell_size//2)  # Default font with size 24
-        max_states = 16
+        max_states = 13
         # Titles
+        nb_titles = 3
         item = 0
-        descrip = ['UP', 'DOWN', 'LEFT', 'RIGHT']     
-        cont = 0
-        while item < max_states/4:
+        descrip = ['OBSTACLE', 'GREEN APPLE', 'RED APPLE']     
+        while item < nb_titles:
             if (item) % 2:
                 color = pg.Color((10, 189, 198))
             else:
                 color = pg.Color((119, 179, 188))
             pg.draw.rect(self.screen, color, pg.Rect(
-                                10+item*4*self.cell_size,
+                                10+self.cell_size+item*4*self.cell_size,
                                 20 + self.grid_height * self.cell_size,
                                 self.cell_size*4, self.cell_size))
-            text_surface = font.render(descrip[cont], True, color_text)
+            text_surface = self.font.render(descrip[item], True, color_text)
             self.screen.blit(text_surface,
-                (10+item*4*self.cell_size+(4*self.cell_size//3),
+                (10+self.cell_size+(item)*4*self.cell_size+(4*self.cell_size//4),
                  20 + self.grid_height * self.cell_size + self.cell_size//3 ))
             item += 1
-            cont += 1
         # States
         item = 0
-        descrip = ['W', 'S', 'R', 'G']     
-        cont = 0
+        descrip = ['DIR','UPSIDE', 'DOWN', 'LEFT', 'RIGHT','UPSIDE', 'DOWN', 'LEFT', 'RIGHT','UPSIDE', 'DOWN', 'LEFT', 'RIGHT']
         while item < max_states:
             if (item) % 2:
                 color = pg.Color((10, 189, 198))
@@ -135,16 +149,14 @@ class GameDraw:
                     item * self.cell_size + 10,
                     20 + (self.grid_height + 1) * self.cell_size,
                     self.cell_size, self.cell_size))
-            text_surface = font.render(
-                descrip[cont], True, color_text)
+            text_surface = self.font.render(
+                descrip[item], True, color_text)
             self.screen.blit(text_surface,
-                (item * self.cell_size + 10 + self.cell_size//3,
+                (item * self.cell_size + self.cell_size//4,
                 20 + (self.grid_height + 1) * self.cell_size + self.cell_size//3
                 ))
-            cont += 1
-            if cont > 3:
-                cont = 0
             item += 1
+        # Values
         item = 0
         while item < max_states:
             if (item) % 2:
@@ -155,54 +167,22 @@ class GameDraw:
                     item * self.cell_size + 10,
                     20 + (self.grid_height + 2) * self.cell_size,
                     self.cell_size, self.cell_size))
-            text_surface = font.render(str(state[item]), True, color_text)
+            text_surface = self.font.render(str(state[item]), True, color_text)
             self.screen.blit(text_surface, 
-                (item * self.cell_size + 10 + 2, 
-                 20 + (self.grid_height + 2) * self.cell_size + self.cell_size//3))
+                (item * self.cell_size + + self.cell_size//2, 
+                 20 + (self.grid_height + 2) * self.cell_size + self.cell_size//4))
             item += 1
-
-    def draw_state(self, state):
-        characters = ['O', 'H', 'S', 'R', 'G']
-        color_text = pg.Color((0, 0, 0))
-        font = pg.font.SysFont("arial", CELL_SIZE//2)  # Default font with size 24
-        cont = 1
-        for row in range(self.grid_height):
-            if (row) % 2:
-                color = pg.Color((10, 189, 198))
-            else:
-                color = pg.Color((9, 179, 188))
-            pg.draw.rect(self.screen, color, pg.Rect(
-                    self.grid_width * CELL_SIZE + 20,
-                    row * CELL_SIZE + 10,
-                    CELL_SIZE, CELL_SIZE))
-            text_surface = font.render(characters[state[cont]], True, color_text)
-            self.screen.blit(text_surface, (self.grid_width * CELL_SIZE + 20 + CELL_SIZE//3, row * CELL_SIZE + 10 + CELL_SIZE//3))
-            cont += 1
-        cont = cont + 2  # pass 2 x 'W'
-        for column in range(self.grid_width):
-            if (column) % 2:
-                color = pg.Color((10, 189, 198))
-            else:
-                color = pg.Color((9, 179, 188))
-            pg.draw.rect(self.screen, color, pg.Rect(
-                    column * CELL_SIZE + 10,
-                    self.grid_height * CELL_SIZE + 20,
-                    CELL_SIZE, CELL_SIZE))
-            text_surface = font.render(characters[state[cont]], True, color_text)
-            self.screen.blit(text_surface, (column * CELL_SIZE + 10 + CELL_SIZE//3, self.grid_height * CELL_SIZE + 20 + CELL_SIZE//3))
-            cont += 1
 
     def draw_info_v1(self, info):
         color = (0, 0, 0)
-        font = pg.font.SysFont("arial", 15)  # Default font with size 24
         x = 10 + self.grid_width * self.cell_size + 10
         y = 10
         for key in info:
             # print(f" {key}:{info[key]}")
-            text_key = font.render(key, True, color)
-            text_value = font.render(str(info[key]), True, color)
+            text_key = self.font.render(key, True, color)
+            text_value = self.font.render(str(info[key]), True, color)
             self.screen.blit(text_key, (x, y))  # Position at (200, 200)
-            self.screen.blit(text_value, (x + 75, y))  # Position at (200, 200)
+            self.screen.blit(text_value, (x + 2 * self.cell_size + self.cell_size//3, y))  # Position at (200, 200)
             y += self.cell_size
 
     def msg_continue(self):
