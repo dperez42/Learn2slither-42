@@ -1,0 +1,288 @@
+from qtable_agent import QTABLEAgent
+from config import CELL_SIZE, STATE_SIZE, ACTION_SIZE
+from snake_game import Stage
+from snake_Interpreter import SNAKEInterpreter
+from GameDraw import GameDraw
+import time
+import pygame as pg
+import argparse
+
+
+def parse_arguments():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-se", "--sessions",
+                        type=int, default=10,
+                        help="Number of sessions to run.")
+    parser.add_argument("-v", "--visual",
+                        type=str, choices=("on", "off"), default="off",
+                        help="Enable or disable game GUI. Default 'on'.")
+    parser.add_argument("-l", "--load",
+                        type=str, default="model",
+                        help="Filename to load/save model.")
+    parser.add_argument("-m", "--modo",
+                        type=str, choices=("human", "ia", "train"),
+                        default="human",
+                        help="Enable human play, ia or training mode.")
+    parser.add_argument("-step-by-step",
+                        action="store_true",
+                        help="Enable step-by-step mode.")
+    parser.add_argument("-w", "--width",
+                        type=int, default=10,
+                        help="GRID_WIDTH.")
+    parser.add_argument("-he", "--height",
+                        type=int, default=10,
+                        help="GRID_HEIGHT.")
+    return parser.parse_args()
+
+
+def main():
+    # parsing
+    args = None
+    try:
+        # get arguments p.e. snake.py -v on -l models/ -se 10 -m ia
+        args = parse_arguments()
+        # print(vars(args))
+        visual = args.visual                # enable visual mode
+        sessions = args.sessions            # number of sessions
+        model = args.load                   # filename of model to load or save
+        modo = args.modo                    # set mode IA, Human, Trainning
+        step_by_step = args.step_by_step    # set step by step mode
+        width = args.width                  # width of board
+        height = args.height                 # height of board
+
+        iter_max = 0
+        len_max = 0
+        timer = 0.03  # 0.03 default
+        direction = 0  # 0 up, 1 down, 2 left, 3 right
+        action = 0
+        EPISODES = sessions
+        # create pygame screen object
+        if visual == 'on':
+            screen = GameDraw('Learn2Slither', CELL_SIZE,
+                              width, height, 'Snake Game')
+
+        print(visual, sessions, model, modo, step_by_step)
+        # example. PLAY IA "snake -v off -l models/100sess.txt -se 10"
+        if modo == 'ia':
+            print("IA playing....")
+            # Create SNAKE Game
+            game = Stage(width, height)
+            # create SNAKE interpreter object
+            snakeInterpreter = SNAKEInterpreter(game)
+            # craete Agent
+            agent = QTABLEAgent(STATE_SIZE, ACTION_SIZE)
+            # Load model
+            agent.load('./' + model)
+
+            for e in range(EPISODES):
+                print(e, "session")
+                game.reset(direction)
+                for iter in range(1000):
+                    state = snakeInterpreter.get_state(direction)
+                    action = agent.predict_action(state)
+                    (
+                        grid, game_over,
+                        game_over_msg, direction
+                    ) = game.move(action, direction)
+                    new_state = snakeInterpreter.get_state(direction)
+                    if game_over:
+                        if iter_max < iter:
+                            iter_max = iter
+                        if len_max < game.get_snake_len():
+                            len_max = game.get_snake_len()
+                        break
+                    # --- Event handling --- get events in game to
+                    # -> neccesary to clean buffer and avoid freeze
+                    if visual == 'on':
+                        for event in pg.event.get():
+                            if event.type == pg.QUIT:
+                                screen.quit()
+                                exit()
+                            elif event.type == pg.KEYDOWN:
+                                if event.key == pg.K_ESCAPE:
+                                    print(event.key, pg.K_ESCAPE)
+                                    break
+                                if event.key == 1073741911 or event.key == 43:
+                                    timer = timer - 0.02
+                                    break
+                                if event.key == 1073741910 or event.key == 45:
+                                    timer = timer + 0.02
+                                    break
+                        type_actions = ['Go', 'Left', 'Right']
+                        info = {"MODE:": modo,
+                                "GAME:": e + 1,
+                                "MOVES:": iter + 1,
+                                "ACTION:": type_actions[action],
+                                "LENGTH:": game.get_snake_len(),
+                                "MAX. MOVES:": iter_max,
+                                "MAX. LENGTH:": len_max}
+                        screen.draw_game(grid, modo, info, new_state)
+                        # screen.wait_for_key()
+                    time.sleep(timer)
+                    if iter_max < iter:
+                        iter_max = iter
+                    if len_max < game.get_snake_len():
+                        len_max = game.get_snake_len()
+                print("Session:", e, " Game Over:", game_over_msg,
+                      " length:", game.get_snake_len(),
+                      " duration:", iter, "state:", state)
+            print("Game Over. Number of sessions:", EPISODES,
+                  "max length:", len_max, "max duration:", iter_max)
+            if visual == 'on':
+                screen.quit()
+        # HUMAN PLAY
+        elif modo == 'human':
+            print("Human playing....")
+            # Create SNAKE Game
+            game = Stage(width, height)
+            # create SNAKE interpreter object
+            snakeInterpreter = SNAKEInterpreter(game)
+            # create pygame screen object
+            visual = 'on'  # Human playing always visual on
+            screen = GameDraw('Learn2Slither',
+                              CELL_SIZE, width, height, args.modo)
+            game.reset(direction)
+            print("Game reset")
+            game_over = False
+            timer = 0.5
+            screen.show_welcome_screen()
+            # Game Loop
+            while not game_over:
+                # --- Event handling --- get events in game to
+                # -> neccesary to clean buffer and avoid freeze
+                for event in pg.event.get():
+                    if event.type == pg.QUIT:
+                        break
+                    elif event.type == pg.KEYDOWN:
+                        if event.key == pg.K_ESCAPE:
+                            break
+                        elif event.key == pg.K_a or event.key == pg.K_LEFT:
+                            action = 1
+                        elif event.key == pg.K_d or event.key == pg.K_RIGHT:
+                            action = 2
+                        if event.key == 1073741911 or event.key == 43:  # +
+                            timer = timer - 0.02
+                            break
+                        if event.key == 1073741910 or event.key == 45:  # -
+                            timer = timer + 0.02
+                            break
+                (
+                    grid, game_over,
+                    game_over_msg, direction
+                ) = game.move(action, direction)
+                state = snakeInterpreter.get_state(direction)
+                action = 0
+                if visual == 'on':
+                    info = {"modo:": modo,
+                            "length:": game.get_snake_len()}
+                    screen.draw_game(grid, modo, info, state)  # window print
+                    if game_over:
+                        if screen.show_try_again_screen():
+                            game.reset(0)
+                            game_over = False
+                time.sleep(timer)
+            print(direction, game_over_msg)
+        # TRAIN
+        elif modo == 'train':
+            print("IA training....")
+            # Create SNAKE Game
+            game = Stage(width, height)
+            # create SNAKE interpreter object
+            snakeInterpreter = SNAKEInterpreter(game)
+            # create Agent: 13 variables de estado (que veo en cada dirección)
+            # y 3 posibles movimientos
+            agent = QTABLEAgent(STATE_SIZE, ACTION_SIZE)
+            for e in range(EPISODES):
+                (
+                    grid, game_over,
+                    game_over_msg, direction,
+                ) = game.reset(direction)
+                iters_without_grow = 0
+                state = snakeInterpreter.get_state(direction)
+                for iter in range(1000):  # 500 timesteps per episode
+                    action = agent.get_action(state)
+                    # to avoid loop if not get lenght in x iters
+                    # get 2 best action
+                    if iters_without_grow > 30:
+                        action = agent.get_second_best_action(state)
+                        iters_without_grow = 0
+                    # get reward from interpreter
+                    # with choosen action and actual state
+                    reward = snakeInterpreter.get_reward(action,
+                                                         state, direction)
+                    old_snake_len = game.get_snake_len()
+                    # update game, check if game over
+                    (
+                        grid, game_over,
+                        game_over_msg, direction
+                    ) = game.move(action, direction)
+
+                    if (old_snake_len == game.get_snake_len()):
+                        iters_without_grow += 1
+                    else:
+                        iters_without_grow = 0
+                    # get new state
+                    next_state = snakeInterpreter.get_state(direction)
+                    # update QTable
+                    agent.remember(state, action, reward,
+                                   next_state, game_over)
+                    state = next_state
+                    # Check if game over
+                    if game_over:
+                        print(
+                              f"episode: {e + 1}/{EPISODES},"
+                              f" timesteps: {iter}, "
+                              f"msg: {game_over_msg}, "
+                              f" length: {game.get_snake_len()}, "
+                              f"e: {agent.epsilon:.2}"
+                              )
+                        if iter_max < iter:
+                            iter_max = iter
+                        if len_max < game.get_snake_len():
+                            len_max = game.get_snake_len()
+                        break
+                    if visual == 'on':
+                        for event in pg.event.get():
+                            if event.type == pg.QUIT:
+                                screen.quit()
+                                exit()
+                            elif event.type == pg.KEYDOWN:
+                                # print(event.key)
+                                if event.key == pg.K_ESCAPE:
+                                    break
+                                if event.key == 1073741911 or event.key == 43:
+                                    timer = timer - 0.02
+                                    break
+                                if event.key == 1073741910 or event.key == 45:
+                                    timer = timer + 0.02
+                                    break
+                        type_actions = ['Go', 'Left', 'Right']
+                        info = {"MODE:": modo,
+                                "GAME:": e + 1,
+                                "MOVES:": iter + 1,
+                                "ACTION:": type_actions[action],
+                                "LENGTH:": game.get_snake_len(),
+                                "MAX. MOVES:": iter_max,
+                                "MAX. LENGTH:": len_max}
+                        screen.draw_game(grid, modo, info, state)
+                        time.sleep(timer)
+                        # screen.wait_for_key()
+                agent.end_episode()
+            print("Game Over. Number of sessions:", EPISODES, "max length:",
+                  len_max, "max duration:", iter_max)
+            if visual == 'on':
+                screen.quit()
+            agent.save('./models/' + model + "_" + str(EPISODES) + ".qtable")
+    except AssertionError as e:
+        print(f"{e.__class__.__name__}: {e}")
+        exit(1)
+    except Exception as e:
+        print(f"{e.__class__.__name__}: {e}")
+        exit(1)
+    finally:
+        if args is not None and args.visual == "on":
+            exit()
+
+
+if __name__ == "__main__":
+    main()

@@ -26,3 +26,10 @@ https://www.youtube.com/watch?v=PbOTCCXsbRk&t=31s
 
 
 https://github.com/Flingocho/learn2slither/blob/main/README.md
+
+python3 -m venv .venv
+source .venv/bin/activate
+pip install flake8
+flake8 .
+
+--exclude=.venv
